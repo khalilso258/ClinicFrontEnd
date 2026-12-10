@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { App } from './features/auth/components/App';
+import { App } from './app/App';
 
 document.addEventListener('DOMContentLoaded', () => {
   const root = document.getElementById('app-root');

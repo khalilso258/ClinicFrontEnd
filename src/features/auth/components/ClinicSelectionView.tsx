@@ -36,7 +36,6 @@ export function ClinicSelectionView({
 
   const handleSelectClinic = (clinicId: string) => {
     setSelectedClinicId(clinicId);
-    onSelectClinic(clinicId);
   };
 
   return (
@@ -111,6 +110,7 @@ export function ClinicSelectionView({
 
       <button
         type="button"
+        onClick={() => selectedClinicId && onSelectClinic(selectedClinicId)}
         disabled={!selectedClinicId}
         className={`w-full font-bold py-3 px-6 rounded-2xl transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 ${
           selectedClinicId

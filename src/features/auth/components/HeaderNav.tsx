@@ -1,11 +1,12 @@
 // src/features/auth/components/HeaderNav.tsx
 
 interface HeaderNavProps {
-  onSignUp: () => void;
+  onSignUp: (email?: string) => void;
   onSignIn: () => void;
+  signUpEmail?: string;
 }
 
-export function HeaderNav({ onSignUp, onSignIn }: HeaderNavProps) {
+export function HeaderNav({ onSignUp, onSignIn, signUpEmail }: HeaderNavProps) {
   return (
     <header className="max-w-7xl mx-auto w-full px-6 py-4 flex items-center justify-between">
       <div className="flex items-center gap-2.5">
@@ -30,7 +31,7 @@ export function HeaderNav({ onSignUp, onSignIn }: HeaderNavProps) {
         <button type="button" onClick={onSignIn} className="bg-white/15 hover:bg-white/25 border border-white/20 transition px-5 py-2 rounded-full text-sm font-medium text-white shadow-sm backdrop-blur-sm">
           Sign In
         </button>
-        <button type="button" onClick={onSignUp} className="bg-brand-emerald hover:bg-brand-emeraldHover transition px-5 py-2 rounded-full text-sm font-semibold text-slate-950 shadow-sm">
+        <button type="button" onClick={() => onSignUp(signUpEmail)} className="bg-brand-emerald hover:bg-brand-emeraldHover transition px-5 py-2 rounded-full text-sm font-semibold text-slate-950 shadow-sm">
           Sign Up
         </button>
       </div>

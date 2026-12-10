@@ -1,6 +1,6 @@
 // src/features/auth/components/LoginView.tsx
-import { useState, FormEvent } from 'react';
-import { login } from '../api/login';
+import { useState, type FormEvent } from 'react';
+import { useLogin } from '../hooks/useLogin';
 import type { LoginResponse } from '../types/loginResponse';
 
 interface LoginViewProps {
@@ -20,7 +20,7 @@ const EyeOpenIcon = () => (
 const EyeClosedIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400 hover:text-slate-600">
     <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-    <line x1="1" y1="1" x2="23" y2="23" />
+    <line x1="1" y1="1" x2="23" y2="23" />workspaces/7
   </svg>
 );
 
@@ -44,8 +44,7 @@ export function LoginView({ onLoginSuccess, onCreateAccount }: LoginViewProps) {
   const [password, setPassword] = useState('');
   const [keepSignedIn, setKeepSignedIn] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { signIn, loading, error, clearError } = useLogin();
   const [emailError, setEmailError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
 
@@ -64,13 +63,13 @@ export function LoginView({ onLoginSuccess, onCreateAccount }: LoginViewProps) {
   const handleEmailChange = (value: string) => {
     setEmail(value);
     setEmailError(validateEmail(value));
-    if (error) setError(null);
+    if (error) clearError();
   };
 
   const handlePasswordChange = (value: string) => {
     setPassword(value);
     setPasswordError(validatePassword(value));
-    if (error) setError(null);
+    if (error) clearError();
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -81,24 +80,8 @@ export function LoginView({ onLoginSuccess, onCreateAccount }: LoginViewProps) {
     setPasswordError(passwordErr);
     if (emailErr || passwordErr) return;
 
-    setError(null);
-    setLoading(true);
-
-    try {
-      const response: LoginResponse = await login({
-        email: email.trim(),
-        password,
-      });
-      setLoading(false);
-      onLoginSuccess(response);
-    } catch (err) {
-      setLoading(false);
-      if (err instanceof Error) {
-        setError(err.message || 'Invalid email or password. Please try again.');
-      } else {
-        setError('Invalid email or password. Please try again.');
-      }
-    }
+    const response = await signIn({ email: email.trim(), password });
+    if (response) onLoginSuccess(response);
   };
 
   const handleTogglePassword = () => {

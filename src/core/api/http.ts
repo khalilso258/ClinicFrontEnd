@@ -1,40 +1,61 @@
-// src/core/api/http.ts
-const API_BASE = import.meta.env.VITE_API_BASE ?? '';
+import axios, { type AxiosError } from 'axios';
+
+const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:5287';
 
 export class ApiError extends Error {
   status: number;
   details: unknown;
+
   constructor(status: number, message: string, details: unknown) {
     super(message);
+    this.name = 'ApiError';
     this.status = status;
     this.details = details;
   }
 }
 
-export async function postJson<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  const text = await res.text();
-  let data: unknown = null;
-  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+export const httpClient = axios.create({
+  baseURL: API_BASE,
+  headers: { 'Content-Type': 'application/json' },
+});
 
-  if (!res.ok) {
-    let message = `Request failed (${res.status})`;
-    if (data && typeof data === 'object') {
-      const d = data as Record<string, unknown>;
-      if (typeof d.message === 'string') message = d.message;
-      else if (typeof d.title === 'string') message = d.title;
-      else if (d.errors && typeof d.errors === 'object') {
-        const errs = Object.values(d.errors as Record<string, unknown>).flat();
-        if (errs.length) message = errs.join(' ');
+httpClient.interceptors.request.use((config) => {
+  const accessToken = sessionStorage.getItem('accessToken');
+  if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
+  return config;
+});
+
+httpClient.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (!axios.isAxiosError(error)) return Promise.reject(error);
+
+    const axiosError = error as AxiosError<unknown>;
+    const status = axiosError.response?.status ?? 0;
+    const details = axiosError.response?.data;
+    let message = status ? `Request failed (${status})` : 'Network request failed';
+
+    if (details && typeof details === 'object') {
+      const data = details as Record<string, unknown>;
+      if (typeof data.message === 'string') message = data.message;
+      else if (typeof data.title === 'string') message = data.title;
+      else if (data.errors && typeof data.errors === 'object') {
+        const messages = Object.values(data.errors as Record<string, unknown>)
+          .flatMap((value) => Array.isArray(value) ? value : [value])
+          .filter((value): value is string => typeof value === 'string');
+        if (messages.length) message = messages.join(' ');
       }
-    } else if (typeof data === 'string' && data) {
-      message = data;
+    } else if (typeof details === 'string' && details) {
+      message = details;
+    } else if (axiosError.message && !axiosError.response) {
+      message = axiosError.message;
     }
-    throw new ApiError(res.status, message, data);
-  }
-  return (data ?? {}) as T;
+
+    return Promise.reject(new ApiError(status, message, details));
+  },
+);
+
+export async function postJson<T>(path: string, body: unknown): Promise<T> {
+  const response = await httpClient.post<T>(path, body);
+  return (response.data ?? {}) as T;
 }
