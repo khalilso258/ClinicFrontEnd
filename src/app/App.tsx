@@ -14,6 +14,7 @@ import { AuthPage } from "../features/auth/pages/AuthPage";
 import { LoginHeader } from "../features/auth/components/LoginHeader";
 
 import { PatientsListPage } from "../features/patients/pages/PatientsListPage";
+import { PatientProfilePage } from "../features/patients/pages/PatientProfilePage";
 
 function AppContent() {
   const navigate = useNavigate();
@@ -71,6 +72,8 @@ function AppContent() {
           path="/patients"
           element={<PatientsListPage />}
         />
+
+        <Route path="/patients/:patientId" element={<PatientProfilePage />} />
 
         {/* Unknown Routes */}
         <Route
