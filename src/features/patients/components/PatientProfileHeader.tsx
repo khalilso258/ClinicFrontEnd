@@ -39,7 +39,7 @@ export function PatientProfileHeader({
       <div className="flex flex-col justify-between gap-5 md:flex-row md:items-start">
         <div className="flex gap-4">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-teal-50 font-serif text-xl text-teal-800">
-            MC
+            {`${patient.firstName.charAt(0)}${patient.lastName.charAt(0)}`.toUpperCase()}
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">

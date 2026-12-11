@@ -12,10 +12,12 @@ const sizeLabel = (bytes: number) =>
     : `${Math.max(1, Math.round(bytes / 1000))} KB`;
 interface Props {
   documents: PatientDocument[];
-  onUpload: (file: File, type: DocumentType, description: string) => void;
+  onUpload: (file: File, type: DocumentType, description: string) => void | Promise<void>;
   onDelete: (document: PatientDocument) => void;
   onView: (document: PatientDocument) => void;
   onDownload: (document: PatientDocument) => void;
+  uploading?: boolean;
+  error?: string | null;
 }
 export function PatientDocumentsSection({
   documents,
@@ -23,20 +25,26 @@ export function PatientDocumentsSection({
   onDelete,
   onView,
   onDownload,
+  uploading = false,
+  error,
 }: Props) {
   const [showForm, setShowForm] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [type, setType] = useState<DocumentType>(types[0]);
   const [description, setDescription] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  const save = (event: FormEvent) => {
+  const save = async (event: FormEvent) => {
     event.preventDefault();
     if (!file) return;
-    onUpload(file, type, description);
-    setFile(null);
-    setDescription("");
-    setShowForm(false);
-    if (input.current) input.current.value = "";
+    try {
+      await onUpload(file, type, description);
+      setFile(null);
+      setDescription("");
+      setShowForm(false);
+      if (input.current) input.current.value = "";
+    } catch {
+      // The request error is displayed by the section.
+    }
   };
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
@@ -56,6 +64,7 @@ export function PatientDocumentsSection({
           + Upload Document
         </button>
       </div>
+      {error && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       {showForm && (
         <form
           onSubmit={save}
@@ -100,10 +109,10 @@ export function PatientDocumentsSection({
             />
           </label>
           <button
-            disabled={!file}
+            disabled={!file || uploading}
             className="rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Save File
+            {uploading ? "Uploading…" : "Save File"}
           </button>
         </form>
       )}

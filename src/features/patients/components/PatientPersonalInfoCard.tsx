@@ -21,7 +21,7 @@ export function PatientPersonalInfoCard({ patient }: { patient: Patient }) {
           label="Full Name"
           value={`${patient.firstName} ${patient.lastName}`}
         />
-        <Field label="Date of Birth" value="May 14, 1986" />
+        <Field label="Date of Birth" value={patient.dateOfBirth} />
         <Field label="Gender" value={patient.gender} />
         <Field label="National ID" value={patient.nationalId} />
         <Field label="Blood Type" value={patient.bloodType} />
