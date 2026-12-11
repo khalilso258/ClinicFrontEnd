@@ -15,6 +15,7 @@ import { LoginHeader } from "../features/auth/components/LoginHeader";
 
 import { PatientsListPage } from "../features/patients/pages/PatientsListPage";
 import { PatientProfilePage } from "../features/patients/pages/PatientProfilePage";
+import { PatientFormPage } from "../features/patients/pages/PatientFormPage";
 
 function AppContent() {
   const navigate = useNavigate();
@@ -74,6 +75,7 @@ function AppContent() {
         />
 
         <Route path="/patients/:patientId" element={<PatientProfilePage />} />
+        <Route path="/patients/new" element={<PatientFormPage />} />
 
         {/* Unknown Routes */}
         <Route
@@ -90,6 +92,19 @@ function AppContent() {
           onClose={handleCloseModal}
         />
       )}
+
+      <button
+        type="button"
+        onClick={() => {
+          sessionStorage.removeItem("accessToken");
+          navigate("/login");
+        }}
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-teal-500/20"
+        aria-label="Log out"
+      >
+        <span aria-hidden="true">↪</span>
+        Logout
+      </button>
     </div>
   );
 }
